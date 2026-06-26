@@ -1,0 +1,600 @@
+<div id="app">
+  <div style="padding: 5px;">合并顺序：单位简称 -> 年份 -> 文号</div>
+  <div>
+    <button v-if="level > 0" @click="handleBackTop">返回顶层</button>
+  </div>
+  <el-table ref="table" :data="tableData" :span-method="handleSpan" style="width: 100%; margin-bottom: 20px"
+    row-key="organId" border @row-click="handleRowClick">
+    <!-- HTML 定义只允许一些特定元素省略关闭标签，这里不能用 <el-table-column xxx="xxx" /> -->
+    <el-table-column label="单位简称">
+      <template #default="scoped">
+        <a style="color: blue; cursor: pointer;" @click="handleOrganClick(scoped.row)">{{scoped.row.provinceName}}</a>
+      </template>
+    </el-table-column>
+    <el-table-column prop="year" label="年份" />
+    <el-table-column prop="fundCode" label="文号"></el-table-column>
+    <el-table-column prop="fundSubType" label="资金子类型"></el-table-column>
+    <el-table-column prop="other" label="资金列（占位）" align="center"></el-table-column>
+  </el-table>
+</div>
+
+<!-- cdn -->
+<link rel="stylesheet" href="//unpkg.com/element-plus/dist/index.css" />
+<script src="//unpkg.com/vue@3"></script>
+<script src="//unpkg.com/element-plus"></script>
+
+<script>
+  //  mock 数据
+  let data = [
+    {
+      id: 132123,
+      level: -1,
+      organId: 37,
+      parentOrganId: 0,
+      provinceName: "山东省",
+      year: "合计",
+      other: "1",
+    },
+    {
+      level: 0,
+      organId: 37,
+      parentOrganId: 0,
+      provinceName: "山东省",
+      year: "2022",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      level: 0,
+      organId: 37,
+      parentOrganId: 0,
+      provinceName: "山东省",
+      year: "2022",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      level: 0,
+      organId: 37,
+      parentOrganId: 0,
+      provinceName: "山东省",
+      year: "2022",
+      fundCode: "12342",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      level: 0,
+      organId: 37,
+      parentOrganId: 0,
+      provinceName: "山东省",
+      year: "2022",
+      fundCode: "12342",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      level: 0,
+      organId: 37,
+      parentOrganId: 0,
+      provinceName: "山东省",
+      year: "2023",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      level: 0,
+      organId: 37,
+      parentOrganId: 0,
+      provinceName: "山东省",
+      year: "2023",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      level: 0,
+      organId: 37,
+      parentOrganId: 0,
+      provinceName: "山东省",
+      year: "2023",
+      fundCode: "12342",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      level: 0,
+      organId: 37,
+      parentOrganId: 0,
+      provinceName: "山东省",
+      year: "2023",
+      fundCode: "12342",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      level: -1,
+      organId: 3701,
+      parentOrganId: 37,
+      provinceName: "济南市",
+      year: "合计",
+      other: "1",
+    },
+    {
+      organId: 3701,
+      parentOrganId: 37,
+      provinceName: "济南市",
+      year: "2022",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      organId: 3701,
+      parentOrganId: 37,
+      provinceName: "济南市",
+      year: "2022",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      organId: 3701,
+      parentOrganId: 37,
+      provinceName: "济南市",
+      year: "2022",
+      fundCode: "12342",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      organId: 3701,
+      parentOrganId: 37,
+      provinceName: "济南市",
+      year: "2022",
+      fundCode: "12342",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      organId: 3701,
+      parentOrganId: 37,
+      provinceName: "济南市",
+      year: "2023",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      organId: 3701,
+      parentOrganId: 37,
+      provinceName: "济南市",
+      year: "2023",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      level: -1,
+      organId: 370101,
+      parentOrganId: 3701,
+      provinceName: "历下区",
+      year: "合计",
+      other: "1",
+    },
+    {
+      organId: 370101,
+      parentOrganId: 3701,
+      provinceName: "历下区",
+      year: "2022",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      organId: 370101,
+      parentOrganId: 3701,
+      provinceName: "历下区",
+      year: "2022",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      organId: 370101,
+      parentOrganId: 3701,
+      provinceName: "历下区",
+      year: "2022",
+      fundCode: "12342",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      organId: 370101,
+      parentOrganId: 3701,
+      provinceName: "历下区",
+      year: "2023",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      organId: 370101,
+      parentOrganId: 3701,
+      provinceName: "历下区",
+      year: "2023",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      organId: 370102,
+      parentOrganId: 3701,
+      provinceName: "历城区",
+      year: "合计",
+      other: "1",
+    },
+    {
+      organId: 370102,
+      parentOrganId: 3701,
+      provinceName: "历城区",
+      year: "2023",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      organId: 370102,
+      parentOrganId: 3701,
+      provinceName: "历城区",
+      year: "2023",
+      fundCode: "12342",
+      fundSubType: "12342",
+      other: "1",
+    },
+
+    {
+      level: -1,
+      organId: 38,
+      parentOrganId: 0,
+      provinceName: "山东省1",
+      year: "合计",
+      other: "1",
+    },
+    {
+      level: 0,
+      organId: 38,
+      parentOrganId: 0,
+      provinceName: "山东省1",
+      year: "2022",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      level: 0,
+      organId: 38,
+      parentOrganId: 0,
+      provinceName: "山东省1",
+      year: "2022",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      level: 0,
+      organId: 38,
+      parentOrganId: 0,
+      provinceName: "山东省1",
+      year: "2022",
+      fundCode: "12342",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      level: 0,
+      organId: 38,
+      parentOrganId: 0,
+      provinceName: "山东省1",
+      year: "2022",
+      fundCode: "12342",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      level: 0,
+      organId: 38,
+      parentOrganId: 0,
+      provinceName: "山东省1",
+      year: "2023",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      level: 0,
+      organId: 38,
+      parentOrganId: 0,
+      provinceName: "山东省1",
+      year: "2023",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      level: 0,
+      organId: 38,
+      parentOrganId: 0,
+      provinceName: "山东省1",
+      year: "2023",
+      fundCode: "12342",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      level: 0,
+      organId: 38,
+      parentOrganId: 0,
+      provinceName: "山东省1",
+      year: "2023",
+      fundCode: "12342",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      level: -1,
+      organId: 3801,
+      parentOrganId: 38,
+      provinceName: "济南市1",
+      year: "合计",
+      other: "1",
+    },
+    {
+      organId: 3801,
+      parentOrganId: 38,
+      provinceName: "济南市1",
+      year: "2022",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      organId: 3801,
+      parentOrganId: 38,
+      provinceName: "济南市1",
+      year: "2022",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      organId: 3801,
+      parentOrganId: 38,
+      provinceName: "济南市1",
+      year: "2022",
+      fundCode: "12342",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      organId: 3801,
+      parentOrganId: 38,
+      provinceName: "济南市1",
+      year: "2022",
+      fundCode: "12342",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      organId: 3801,
+      parentOrganId: 38,
+      provinceName: "济南市1",
+      year: "2023",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      organId: 3801,
+      parentOrganId: 38,
+      provinceName: "济南市1",
+      year: "2023",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      level: -1,
+      organId: 380101,
+      parentOrganId: 3801,
+      provinceName: "历下区",
+      year: "合计",
+      other: "1",
+    },
+    {
+      organId: 380101,
+      parentOrganId: 3801,
+      provinceName: "历下区",
+      year: "2022",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      organId: 380101,
+      parentOrganId: 3801,
+      provinceName: "历下区",
+      year: "2022",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      organId: 380101,
+      parentOrganId: 3801,
+      provinceName: "历下区",
+      year: "2022",
+      fundCode: "12342",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      organId: 380101,
+      parentOrganId: 3801,
+      provinceName: "历下区",
+      year: "2023",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      organId: 380101,
+      parentOrganId: 3801,
+      provinceName: "历下区",
+      year: "2023",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      organId: 380102,
+      parentOrganId: 3801,
+      provinceName: "历城区",
+      year: "合计",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      organId: 380102,
+      parentOrganId: 3801,
+      provinceName: "历城区",
+      year: "2023",
+      fundCode: "12341",
+      fundSubType: "12342",
+      other: "1",
+    },
+    {
+      organId: 380102,
+      parentOrganId: 3801,
+      provinceName: "历城区",
+      year: "2023",
+      fundCode: "12342",
+      fundSubType: "12342",
+      other: "1",
+    },
+  ];
+</script>
+
+<script>
+  const { createApp, ref, reactive } = Vue;
+
+  const app = createApp({
+    setup() {
+      // 扁平化数据转换为嵌套结构的数据
+      const convert2TreeTableData = (data) => {
+        function filterData(data, parentOrganIds) {
+          return data.filter(item => parentOrganIds.includes(item.parentOrganId));
+        }
+
+        function optimizePush(data) {
+          const result = [];
+          let parentOrganIds = [0];
+
+          while (parentOrganIds.length > 0) {
+            const filteredData = filterData(data, parentOrganIds);
+            if (filteredData.length > 0) {
+              result.push(filteredData);
+            }
+            parentOrganIds = filteredData.map(item => item.organId);
+          }
+
+          return result;
+        }
+
+        const result = optimizePush(data);
+
+
+
+        console.log(result);
+        return result;
+      };
+
+      const level = ref(0)
+      let tableData = ref(convert2TreeTableData(data)[level.value]);
+
+      // 处理单元格合并
+      const handleSpan = ({ row, column, rowIndex, columnIndex }) => {
+        // 合计行合并
+        if (row.year === "合计") {
+          if (columnIndex === 1) {
+            return [1, 3];
+          } else if ([2, 3].includes(columnIndex)) {
+            // 合并的是年份、文号和资金类型列，当为合计行且为文号或资金类型列时，隐藏这一列
+            return [0, 0];
+          }
+        }
+        // 单位简称列合并
+        if (columnIndex === 0) {
+          let rowspan = tableData.value.filter(
+            (item) => item.organId === row.organId
+          ).length;
+          // 当前行的 organId 和上一行不相等，或当前列只有一条数据
+          if (row.organId !== tableData.value[rowIndex - 1]?.organId || rowspan === 1) {
+            return [rowspan, 1];
+          }
+          return [0, 0];
+        }
+        // 年份列合并
+        if (columnIndex === 1) {
+          let rowspan = tableData.value.filter(
+            (item) => item.organId === row.organId && item.year === row.year
+          ).length;
+          if (row.year !== tableData.value[rowIndex - 1]?.year || rowspan === 1) {
+            return [rowspan, 1];
+          }
+          return [0, 0];
+        }
+        // 文号列合并
+        if (columnIndex === 2) {
+          let rowspan = tableData.value.filter(
+            (item) =>
+              item.organId === row.organId &&
+              item.year === row.year &&
+              item.fundCode === row.fundCode
+          ).length;
+          if (row.fundCode !== tableData.value[rowIndex - 1]?.fundCode || rowspan === 1) {
+            return [rowspan, 1];
+          }
+          return [0, 0];
+        }
+      };
+
+      const table = ref(null);
+      // 行点击事件，否则只有点树表的箭头时收起展开功能才会生效
+      const handleRowClick = (row) => {
+        table.value.toggleRowExpansion(row || []);
+      };
+
+      const handleOrganClick = (row) => {
+        if (tableData.value.length - 1 >= level.value) {
+          level.value++
+          tableData.value = convert2TreeTableData(data)[level.value].filter(item => row.organId === item.parentOrganId)
+          console.log(tableData);
+        }
+      }
+      const handleBackTop = () => {
+        level.value = 0
+        tableData.value = convert2TreeTableData(data)[0]
+      }
+
+      return { level, table, tableData, handleSpan, handleRowClick, handleOrganClick, handleBackTop };
+    },
+  });
+
+  app.use(ElementPlus);
+  app.mount("#app");
+</script>
